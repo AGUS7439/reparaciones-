@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Apple Repair Control – Panel Pro</title>
+
+  <style>
+    :root {
+      --bg:#05070d;
+      --card:#0d111a;
+      --accent:#4df3ff;
+      --accent2:#6d7cff;
+      --text:#e8ecf2;
+      --danger:#ff6b6b;
+      --success:#4ade80;
+      --glass:rgba(255,255,255,0.06);
+    }
+
+    body {
+      margin:0;
+      background:var(--bg);
+      font-family: "Inter", sans-serif;
+      color:var(--text);
+    }
+
+    /* Fondo futurista */
+    .grid-bg {
+      position:fixed;
+      inset:0;
+      background:
+        linear-gradient(90deg, var(--accent2) 1px, transparent 1px),
+        linear-gradient(0deg, var(--accent2) 1px, transparent 1px);
+      background-size:60px 60px;
+      opacity:0.08;
+      animation:gridMove 15s linear infinite;
+      z-index:-1;
+    }
+    @keyframes gridMove {
+      0% { background-position:0 0; }
+      100% { background-position:60px 60px; }
+    }
+
+    /* LOGIN */
+    #login {
+      position:fixed;
+      inset:0;
+      background:#000c;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    #login-box {
+      background:var(--glass);
+      padding:45px;
+      border-radius:20px;
+      width:330px;
+      backdrop-filter:blur(12px);
+      box-shadow:0 0 25px #0009;
+    }
+
+    .title {
+      text-align:center;
+      font-size:2rem;
+      font-weight:700;
+      color:var(--accent);
+      margin:20px 0;
+      text-shadow:0 0 15px var(--accent);
+    }
+
+    .container {
+      max-width:1100px;
+      margin:50px auto;
+      padding:20px;
+    }
+
+    .section-card {
+      background:var(--card);
+      padding:25px;
+      border-radius:18px;
+      margin-bottom:30px;
+      box-shadow:0 0 25px #0005;
+      border:1px solid #1a1f2c;
+    }
+
+    label { font-weight:600; display:block; margin-top:12px; }
+
+    input, select {
+      width:100%;
+      padding:12px;
+      background:#0a0d14;
+      border-radius:12px;
+      border:1px solid #222;
+      color:var(--text);
+      margin-top:6px;
+    }
+
+    button {
+      background:linear-gradient(45deg, var(--accent), var(--accent2));
+      border:none;
+      color:#000;
+      padding:13px 20px;
+      border-radius:12px;
+      font-weight:bold;
+      cursor:pointer;
+      margin-top:20px;
+      width:100%;
+    }
+
+    .repair-card {
+      background:var(--glass);
+      padding:18px;
+      margin:15px 0;
+      border-radius:14px;
+      border-left:4px solid var(--accent);
+      backdrop-filter:blur(6px);
+    }
+    .paid { color:var(--success); font-weight:bold; }
+    .pending { color:var(--danger); font-weight:bold; }
+
+    .floating-add {
+      position:fixed;
+      bottom:25px;
+      right:25px;
+      background:var(--accent);
+      color:#000;
+      padding:17px 23px;
+      border-radius:40px;
+      font-size:22px;
+      font-weight:800;
+      box-shadow:0 0 20px var(--accent);
+      cursor:pointer;
+    }
+    /* Notificaciones mejoradas */
+  .noti{
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 14px 20px;
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    font-size: 15px;
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: 0.4s;
+    z-index: 9999;
+  }
+  .noti.show{
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Adaptación responsiva */
+  @media(max-width:900px){
+    .contenedor{
+      grid-template-columns: 1fr;
+      padding: 15px;
+    }
+    .card{
+      width: 100% !important;
+    }
+  }
+
+  @media(max-width:600px){
+    body{ padding: 10px; }
+    .titulo{ font-size: 22px; }
+    .card{ padding: 15px; }
+  }
+</style>
+</head>
+
+<body>
+<div class="grid-bg"></div>
+
+<!-- LOGIN -->
+<div id="login">
+  <div id="login-box">
+    <h2 class="title">Acceso</h2>
+    <label>Contraseña</label>
+    <input type="password" id="pass">
+    <button onclick="login()">Entrar</button>
+  </div>
+</div>
+
+<div class="container" id="panel" style="display:none;">
+  <h1 class="title">Apple Repair Control</h1>
+
+  <div class="section-card">
+    <h2>Registrar reparación</h2>
+
+    <label>Modelo</label>
+    <input id="modelo" placeholder="Ejemplo: iPhone 11">
+
+    <label>Tipo de reparación</label>
+    <select id="tipo">
+      <option>Cambio de pantalla</option>
+      <option>Batería</option>
+      <option>Face ID</option>
+      <option>Centro de carga</option>
+      <option>Otro</option>
+    </select>
+
+    <label>Costo total</label>
+    <input type="number" id="costo">
+
+    <label>Pago inicial</label>
+    <input type="number" id="pago">
+
+    <label>Fecha estimada</label>
+    <input type="date" id="fecha">
+
+    <button onclick="guardar()">Guardar reparación</button>
+  </div>
+
+  <div class="section-card">
+    <h2>Reparaciones pendientes</h2>
+    <div id="pendientes"></div>
+  </div>
+
+  <div class="section-card">
+    <h2>Reparaciones pagadas</h2>
+    <div id="pagadas"></div>
+  </div>
+</div>
+
+<div class="floating-add" onclick="window.scrollTo(0,0)">↑</div>
+
+<script>
+const PASS = "123456789";
+
+function login(){
+  if(document.getElementById("pass").value === PASS){
+    document.getElementById("login").style.display = "none";
+    document.getElementById("panel").style.display = "block";
+  } else {
+    alert("Contraseña incorrecta");
+  }
+}
+
+let reparaciones = [{
+  modelo: "iPhone 11 Pro Max",
+  tipo: "Cambio de pantalla",
+  costo: 2750,
+  pago: 0,
+  restante: 2750,
+  fecha: "",
+  completo: false
+}];
+
+// Reparación inicial
+if(reparaciones.length === 0){
+  reparaciones.push({
+    modelo:"iPhone 11 Pro Max",
+    tipo:"Cambio de pantalla",
+    costo:2750,
+    pago:0,
+    restante:2750,
+    fecha:"",
+    completo:false
+  });
+  localStorage.setItem("reps", JSON.stringify(reparaciones));
+}
+
+function guardar(){
+  let m = modelo.value.trim();
+  let t = tipo.value;
+  let c = parseFloat(costo.value) || 0;
+  let p = parseFloat(pago.value) || 0;
+  let f = fecha.value;
+
+  if(m === "" || c <= 0){ alert("Ingresa datos válidos."); return; }
+
+  let restante = c - p;
+
+  reparaciones.push({
+    modelo:m,
+    tipo:t,
+    costo:c,
+    pago:p,
+    restante:restante,
+    fecha:f,
+    completo:restante<=0
+  });
+
+  localStorage.setItem("reps", JSON.stringify(reparaciones));
+  mostrar();
+}
+
+function registrarPago(i){
+  let abono = parseFloat(prompt("¿Cuánto te pagó el cliente?"));
+  if(!abono) return;
+
+  reparaciones[i].pago += abono;
+  reparaciones[i].restante = reparaciones[i].costo - reparaciones[i].pago;
+  reparaciones[i].completo = reparaciones[i].restante <= 0;
+
+  localStorage.setItem("reps", JSON.stringify(reparaciones));
+  mostrar();
+}
+
+function mostrar(){
+  let pen="";
+  let pag="";
+
+  reparaciones.forEach((r,i)=>{
+    let card = `
+      <div class='repair-card'>
+        <b>Modelo:</b> ${r.modelo}<br>
+        <b>Reparación:</b> ${r.tipo}<br>
+        <b>Total:</b> $${r.costo}<br>
+        <b>Pagado:</b> $${r.pago}<br>
+        <b>Restante:</b> <span class='${r.completo?"paid":"pending"}'>$${r.restante}</span><br>
+        ${!r.completo?`<button onclick='registrarPago(${i})'>Registrar pago</button>`:"<span class='paid'>PAGADO ✔</span>"}
+      </div>`;
+
+    if(r.completo) pag += card;
+    else pen += card;
+  });
+
+  pendientes.innerHTML = pen;
+  pagadas.innerHTML = pag;
+}
+
+mostrar();
+  // Nueva función de notificación pro
+  function noti(msg){
+    let n = document.createElement("div");
+    n.className = "noti show";
+    n.innerText = msg;
+    document.body.appendChild(n);
+    setTimeout(()=>{ n.classList.remove("show"); },2500);
+    setTimeout(()=>{ n.remove(); },3100);
+  }
+
+  // Llamada desde pagos y guardados
+  function pagoRealizado(){ noti("Pago registrado correctamente ✔"); }
+  function repGuardada(){ noti("Reparación guardada exitosamente ✔"); }
+
+</script>
+
+</body>
+</html>
+
+<!-- BOTONES EDITAR / ELIMINAR AÑADIDOS -->
+<script>
+function editarRep(id){
+  const r = reparaciones[id];
+  if(!r) return;
+  document.getElementById("modelo").value = r.modelo;
+  document.getElementById("tipo").value = r.tipo;
+  document.getElementById("costo").value = r.costo;
+  document.getElementById("pago").value = r.pago;
+  document.getElementById("fecha").value = r.fecha;
+  window.editIndex = id;
+  alert("Modo edición activado. Modifica y guarda.");
+}
+
+function eliminarRep(id){
+  if(confirm("¿Eliminar reparación?")){
+    reparaciones.splice(id,1);
+    localStorage.setItem("reps", JSON.stringify(reparaciones));
+    mostrar();
+  }
+}
+</script>
+
